@@ -1,0 +1,1663 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>StillWeek</title>
+  <meta name="description" content="Up to 5 random photos a day with location and voice notes, turned into an AI weekly story ready for social media and Messages." />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="StillWeek" />
+  <meta name="theme-color" content="#1b1720" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/icon-180.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+  <style>
+    :root {
+      --bg: #f4f2ee;
+      --surface: #ffffff;
+      --surface-2: rgba(23, 21, 20, 0.055);
+      --border: rgba(23, 21, 20, 0.09);
+      --ink: #171514;
+      --muted: rgba(23, 21, 20, 0.56);
+      --accent: #e86e40;
+      --accent-soft: rgba(232, 110, 64, 0.14);
+      --amber: #f9b58d;
+      --hero: linear-gradient(142deg, #1d1924 0%, #3d2830 55%, #7c3f2c 100%);
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --font: -apple-system, BlinkMacSystemFont, "SF Pro Rounded", "SF Pro Display", system-ui, sans-serif;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0f0d11;
+        --surface: #1b181f;
+        --surface-2: rgba(255, 255, 255, 0.07);
+        --border: rgba(255, 255, 255, 0.10);
+        --ink: #f7f4f0;
+        --muted: rgba(247, 244, 240, 0.62);
+        --accent-soft: rgba(232, 110, 64, 0.20);
+      }
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0; height: 100%;
+      background: var(--bg); color: var(--ink);
+      font-family: var(--font);
+      overscroll-behavior-y: none;
+    }
+    button, input, select, textarea { font-family: inherit; color: inherit; }
+    button { border: 0; background: none; cursor: pointer; }
+    .app {
+      max-width: 520px; margin: 0 auto; min-height: 100dvh;
+      display: flex; flex-direction: column;
+      padding-top: calc(var(--safe-top) + 10px);
+      padding-bottom: calc(var(--safe-bottom) + 76px);
+    }
+    .page { padding: 4px 16px 20px; display: flex; flex-direction: column; gap: 16px; }
+    .row { display: flex; align-items: center; gap: 8px; }
+    .between { justify-content: space-between; }
+    .h1 { font-size: 30px; font-weight: 800; letter-spacing: -0.02em; margin: 0; }
+    .h2 { font-size: 21px; font-weight: 800; letter-spacing: -0.015em; margin: 0; }
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 22px; padding: 16px;
+    }
+    .hero {
+      background: var(--hero); color: #fff;
+      border-radius: 26px; padding: 20px;
+      display: flex; flex-direction: column; gap: 14px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.18);
+    }
+    .pill {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 5px 10px; border-radius: 999px;
+      font-size: 12px; font-weight: 700; white-space: nowrap;
+      background: var(--accent-soft); color: var(--accent);
+    }
+    .pill.dark { background: rgba(255,255,255,0.18); color: #fff; }
+    .pill.solid { background: var(--accent); color: #fff; }
+    .pill.muted { background: var(--surface-2); color: var(--muted); }
+    .btn {
+      width: 100%; padding: 14px 16px; border-radius: 16px;
+      font-size: 15px; font-weight: 700; display: inline-flex;
+      align-items: center; justify-content: center; gap: 8px;
+      transition: transform 0.12s ease, opacity 0.12s ease;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn.primary { background: var(--accent); color: #fff; }
+    .btn.white { background: #fff; color: #151214; }
+    .btn.soft { background: var(--surface-2); color: var(--ink); border: 1px solid var(--border); }
+    .btn.danger { background: rgba(220, 53, 69, 0.12); color: #e5484d; }
+    .btn.sm { padding: 9px 13px; border-radius: 12px; font-size: 13px; width: auto; }
+    .icon-btn {
+      width: 40px; height: 40px; border-radius: 999px;
+      background: var(--accent-soft); color: var(--accent);
+      display: inline-flex; align-items: center; justify-content: center; font-size: 18px;
+    }
+    .slots { display: flex; gap: 6px; }
+    .slot-bar { flex: 1; height: 6px; border-radius: 999px; background: rgba(255,255,255,0.22); }
+    .slot-bar.done { background: var(--amber); }
+    .strip { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
+    .strip::-webkit-scrollbar { display: none; }
+    .thumb {
+      position: relative; flex: 0 0 144px; height: 192px; border-radius: 20px;
+      overflow: hidden; background: #1c1922; border: 1px solid var(--border);
+    }
+    .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .scrim { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,0.08) 0%, transparent 45%, rgba(0,0,0,0.84) 100%); }
+    .thumb-meta { position: absolute; left: 10px; right: 10px; bottom: 10px; color: #fff; text-align: left; }
+    .week-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 7px; }
+    .day-cell { position: relative; display: flex; flex-direction: column; align-items: center; gap: 5px; }
+    .day-box {
+      width: 100%; aspect-ratio: 3 / 4; border-radius: 10px; overflow: hidden;
+      background: var(--surface-2); border: 1px dashed var(--border);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .day-box.today { border: 1.5px solid var(--accent); background: var(--accent-soft); }
+    .day-box.filled { border: 0; }
+    .day-box img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .day-badge {
+      position: absolute; top: -4px; right: -4px; min-width: 18px; height: 18px;
+      padding: 0 4px; border-radius: 999px; background: var(--accent); color: #fff;
+      font-size: 10px; font-weight: 800; display: flex; align-items: center; justify-content: center;
+    }
+    .tabbar {
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 20;
+      background: color-mix(in srgb, var(--surface) 88%, transparent);
+      backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+      border-top: 1px solid var(--border);
+      padding: 8px 18px calc(var(--safe-bottom) + 10px);
+    }
+    .tabbar-inner { max-width: 520px; margin: 0 auto; display: flex; justify-content: space-around; }
+    .tab-btn {
+      display: flex; flex-direction: column; align-items: center; gap: 2px;
+      font-size: 11px; font-weight: 700; color: var(--muted); padding: 2px 16px;
+    }
+    .tab-btn .sym { font-size: 20px; line-height: 1.1; }
+    .tab-btn.active { color: var(--accent); }
+    .overlay {
+      position: fixed; inset: 0; z-index: 50;
+      background: #0d0c10; color: #fff;
+      display: flex; flex-direction: column;
+      overflow: hidden;
+    }
+    .overlay.light { background: var(--bg); color: var(--ink); }
+    .overlay-scroll {
+      flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch;
+      padding: calc(var(--safe-top) + 14px) 18px calc(var(--safe-bottom) + 28px);
+      display: flex; flex-direction: column; gap: 15px;
+    }
+    .field-label { font-size: 11px; font-weight: 800; letter-spacing: 0.10em; text-transform: uppercase; opacity: 0.62; }
+    .input, textarea, select {
+      width: 100%; border-radius: 14px; padding: 12px 13px;
+      background: var(--surface-2); border: 1px solid var(--border);
+      font-size: 14px; outline: none;
+    }
+    .overlay:not(.light) .input, .overlay:not(.light) textarea {
+      background: rgba(255,255,255,0.10); border-color: rgba(255,255,255,0.14); color: #fff;
+    }
+    .toggle-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 12px 0; border-bottom: 1px solid var(--border); font-size: 14px;
+    }
+    .toggle-row:last-child { border-bottom: 0; }
+    input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--accent); }
+    .seg-control {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
+      background: var(--surface-2); padding: 4px; border-radius: 14px;
+    }
+    .seg-btn { padding: 9px; border-radius: 10px; font-size: 13px; font-weight: 700; color: var(--muted); }
+    .seg-btn.active { background: var(--surface); color: var(--ink); box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+    .story-bars { display: flex; gap: 4px; }
+    .story-bar { flex: 1; height: 3px; border-radius: 999px; background: rgba(255,255,255,0.28); overflow: hidden; }
+    .story-bar > div { height: 100%; background: #fff; width: 0%; }
+    @keyframes kenBurns { from { transform: scale(1); } to { transform: scale(1.07); } }
+    .kb { animation: kenBurns 4.5s linear forwards; }
+    .kb.paused { animation-play-state: paused; }
+    .hidden { display: none !important; }
+    .toast {
+      position: fixed; top: calc(var(--safe-top) + 12px); left: 50%; transform: translateX(-50%);
+      z-index: 90; max-width: 90%; background: #1d1a21; color: #fff;
+      padding: 10px 16px; border-radius: 999px; font-size: 13px; font-weight: 600;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.28);
+    }
+    .rec-dot { display: inline-block; width: 8px; height: 8px; border-radius: 999px; background: #fff; animation: pulse 1s infinite; }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+    .muted { color: var(--muted); }
+    .small { font-size: 12px; }
+    .note-box {
+      padding: 12px 14px; border-radius: 16px; background: var(--accent-soft);
+      font-size: 12.5px; line-height: 1.45; color: var(--ink);
+    }
+  </style>
+</head>
+<body>
+  <div id="toast" class="toast hidden"></div>
+
+  <!-- Hidden real iPhone camera & photo library pickers -->
+  <input id="cameraInput" type="file" accept="image/*" capture="environment" class="hidden" />
+  <input id="libraryInput" type="file" accept="image/*" class="hidden" />
+
+  <div class="app">
+    <main id="appMain" class="page"></main>
+  </div>
+
+  <nav class="tabbar" aria-label="Primary navigation">
+    <div class="tabbar-inner">
+      <button class="tab-btn active" data-tab="today"><span class="sym">◉</span><span>Today</span></button>
+      <button class="tab-btn" data-tab="stories"><span class="sym">▤</span><span>Stories</span></button>
+      <button class="tab-btn" data-tab="settings"><span class="sym">⚙︎</span><span>Settings</span></button>
+    </div>
+  </nav>
+
+  <!-- Full-screen overlays -->
+  <div id="captureOverlay" class="overlay hidden"></div>
+  <div id="detailOverlay" class="overlay light hidden"></div>
+  <div id="storyOverlay" class="overlay hidden"></div>
+  <div id="shareOverlay" class="overlay light hidden"></div>
+
+  <script>
+    // ---------- Constants ----------
+    const MOODS = [
+      { id: 'calm', label: 'Calm', emoji: '🌿' },
+      { id: 'bright', label: 'Bright', emoji: '☀️' },
+      { id: 'cozy', label: 'Cozy', emoji: '☕️' },
+      { id: 'electric', label: 'Electric', emoji: '⚡️' },
+      { id: 'reflective', label: 'Reflective', emoji: '🌙' },
+      { id: 'spontaneous', label: 'Spontaneous', emoji: '🎞️' },
+    ];
+    const TONES = [
+      { id: 'poetic', label: 'Poetic', emoji: '✨' },
+      { id: 'casual', label: 'Casual', emoji: '👋' },
+      { id: 'witty', label: 'Witty', emoji: '😉' },
+      { id: 'minimal', label: 'Minimal', emoji: '◻︎' },
+    ];
+    const FORMATS = [
+      { id: '9:16', label: '9:16 Story / Reel', w: 1080, h: 1920 },
+      { id: '4:5', label: '4:5 Feed Post', w: 1080, h: 1350 },
+      { id: '1:1', label: '1:1 Messages', w: 1080, h: 1080 },
+    ];
+    const DEFAULT_SETTINGS = {
+      photosPerDay: 3,
+      activeStart: '09:00',
+      activeEnd: '21:00',
+      recapHour: '19:00',
+      includeLocation: true,
+      hideExactLocation: true,
+      includeHashtags: true,
+      aiProvider: 'onDevice',
+      geminiKey: '',
+      openAIKey: '',
+      storyTone: 'poetic',
+      shareFormat: '9:16',
+      slideDuration: 3.5,
+    };
+
+    // ---------- IndexedDB On-Device Storage ----------
+    const DB_NAME = 'stillweek_pwa_db';
+    const DB_VER = 1;
+    let dbPromise = null;
+
+    function openDB() {
+      if (dbPromise) return dbPromise;
+      dbPromise = new Promise((resolve, reject) => {
+        const req = indexedDB.open(DB_NAME, DB_VER);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains('moments')) db.createObjectStore('moments', { keyPath: 'id' });
+          if (!db.objectStoreNames.contains('meta')) db.createObjectStore('meta', { keyPath: 'key' });
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+      return dbPromise;
+    }
+
+    async function dbGetAllMoments() {
+      const db = await openDB();
+      return new Promise((res, rej) => {
+        const tx = db.transaction('moments', 'readonly');
+        const req = tx.objectStore('moments').getAll();
+        req.onsuccess = () => res((req.result || []).sort((a, b) => a.capturedAt - b.capturedAt));
+        req.onerror = () => rej(req.error);
+      });
+    }
+
+    async function dbSaveMoment(moment) {
+      const db = await openDB();
+      return new Promise((res, rej) => {
+        const tx = db.transaction('moments', 'readwrite');
+        tx.objectStore('moments').put(moment);
+        tx.oncomplete = () => res();
+        tx.onerror = () => rej(tx.error);
+      });
+    }
+
+    async function dbDeleteMoment(id) {
+      const db = await openDB();
+      return new Promise((res, rej) => {
+        const tx = db.transaction('moments', 'readwrite');
+        tx.objectStore('moments').delete(id);
+        tx.oncomplete = () => res();
+        tx.onerror = () => rej(tx.error);
+      });
+    }
+
+    async function dbClearMoments() {
+      const db = await openDB();
+      return new Promise((res, rej) => {
+        const tx = db.transaction('moments', 'readwrite');
+        tx.objectStore('moments').clear();
+        tx.oncomplete = () => res();
+        tx.onerror = () => rej(tx.error);
+      });
+    }
+
+    async function dbGetMeta(key, fallback) {
+      const db = await openDB();
+      return new Promise((res) => {
+        const tx = db.transaction('meta', 'readonly');
+        const req = tx.objectStore('meta').get(key);
+        req.onsuccess = () => res(req.result ? req.result.value : fallback);
+        req.onerror = () => res(fallback);
+      });
+    }
+
+    async function dbSetMeta(key, value) {
+      const db = await openDB();
+      return new Promise((res) => {
+        const tx = db.transaction('meta', 'readwrite');
+        tx.objectStore('meta').put({ key, value });
+        tx.oncomplete = () => res();
+        tx.onerror = () => res();
+      });
+    }
+
+    // ---------- Date / ISO Week Utilities ----------
+    function localDayKey(date = new Date()) {
+      const y = date.getFullYear();
+      const m = String(date.getMonth() + 1).padStart(2, '0');
+      const d = String(date.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function isoWeekID(date = new Date()) {
+      const d = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()));
+      const dayNum = d.getUTCDay() || 7;
+      d.setUTCDate(d.getUTCDate() + 4 - dayNum);
+      const yearStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
+      const weekNo = Math.ceil((((d - yearStart) / 86400000) + 1) / 7);
+      return `${d.getUTCFullYear()}-W${String(weekNo).padStart(2, '0')}`;
+    }
+
+    function currentWeekDates() {
+      const now = new Date();
+      const day = (now.getDay() + 6) % 7; // Mon=0..Sun=6
+      const monday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - day);
+      return Array.from({ length: 7 }, (_, i) => new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + i));
+    }
+
+    function weekRangeLabel(dates = currentWeekDates()) {
+      const fmt = (d) => d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+      return `${fmt(dates[0])} – ${fmt(dates[6])}`;
+    }
+
+    function formatTime(ts) {
+      return new Date(ts).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+    }
+
+    function timeBucket(ts) {
+      const h = new Date(ts).getHours();
+      if (h >= 5 && h < 11) return 'Morning';
+      if (h >= 11 && h < 15) return 'Midday';
+      if (h >= 15 && h < 19) return 'Golden Hour';
+      if (h >= 19 && h < 23) return 'Evening';
+      return 'Late Night';
+    }
+
+    // ---------- Global State ----------
+    let state = {
+      tab: 'today',
+      settings: { ...DEFAULT_SETTINGS },
+      moments: [],
+      storyOverrides: {}, // weekID -> { title, narrativeSummary, socialCaption, hashtags, generatedByAI }
+      isGeneratingAI: false,
+      capture: {
+        dataURL: null,
+        mood: 'spontaneous',
+        note: '',
+        location: null,
+        locLoading: false,
+        voiceDataURL: null,
+        voiceDuration: 0,
+        voiceTranscript: '',
+        isRecording: false,
+        recorder: null,
+        chunks: [],
+        recTimer: null,
+        recognition: null,
+      },
+      player: { active: false, showCover: true, index: 0, progress: 0, paused: false, muted: false, timer: null, audio: null, story: null },
+      share: { weekID: null, captionDraft: '', generating: false },
+    };
+
+    function showToast(msg, ms = 2600) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.add('hidden'), ms);
+    }
+
+    function isStandalone() {
+      return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+    }
+
+    // ---------- Image Compression Helper ----------
+    function compressImageFile(file, maxDim = 1280) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(reader.error);
+        reader.onload = () => {
+          const img = new Image();
+          img.onerror = () => reject(new Error('Image load failed'));
+          img.onload = () => {
+            const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+            const c = document.createElement('canvas');
+            c.width = Math.round(img.width * scale);
+            c.height = Math.round(img.height * scale);
+            c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+            resolve(c.toDataURL('image/jpeg', 0.82));
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    // ---------- Real GPS Location + Reverse Geocode ----------
+    async function detectLocation() {
+      if (!navigator.geolocation || !state.settings.includeLocation) return null;
+      return new Promise((resolve) => {
+        navigator.geolocation.getCurrentPosition(
+          async (pos) => {
+            const { latitude, longitude } = pos.coords;
+            try {
+              const url = `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${latitude}&lon=${longitude}&zoom=16`;
+              const res = await fetch(url, { headers: { Accept: 'application/json' } });
+              if (res.ok) {
+                const json = await res.json();
+                const addr = json.address || {};
+                const place = json.name || addr.amenity || addr.park || addr.neighbourhood || addr.suburb || addr.road || '';
+                const city = addr.city || addr.town || addr.village || addr.county || '';
+                resolve({ latitude, longitude, placeName: place, city, region: addr.state || '' });
+                return;
+              }
+            } catch (_) {}
+            resolve({ latitude, longitude, placeName: '', city: '', region: '' });
+          },
+          () => resolve(null),
+          { enableHighAccuracy: false, timeout: 7000, maximumAge: 180000 }
+        );
+      });
+    }
+
+    function locDisplay(loc, hideExact = state.settings.hideExactLocation) {
+      if (!loc) return '';
+      if (hideExact) return loc.city || loc.region || '';
+      const parts = [loc.placeName, loc.city].filter(Boolean);
+      return parts.join(', ') || loc.region || '';
+    }
+
+    // ---------- Story & AI Social Caption Engine ----------
+    function momentsForWeek(weekID) {
+      return state.moments.filter((m) => m.weekID === weekID).sort((a, b) => a.capturedAt - b.capturedAt);
+    }
+
+    function weekIDsDescending() {
+      return [...new Set(state.moments.map((m) => m.weekID))].sort().reverse();
+    }
+
+    function buildStoryForWeek(weekID, tone = state.settings.storyTone, hideExact = state.settings.hideExactLocation) {
+      const list = momentsForWeek(weekID);
+      if (!list.length) return null;
+
+      const moodCounts = {};
+      const places = [];
+      let voiceQuote = '';
+      list.forEach((m) => {
+        moodCounts[m.mood] = (moodCounts[m.mood] || 0) + 1;
+        const p = locDisplay(m.location, hideExact);
+        if (p && !places.includes(p)) places.push(p);
+        if (m.voiceTranscript && m.voiceTranscript.trim().length > voiceQuote.length) {
+          voiceQuote = m.voiceTranscript.trim();
+        }
+      });
+
+      const topMoodId = Object.entries(moodCounts).sort((a, b) => b[1] - a[1])[0][0];
+      const topMood = MOODS.find((x) => x.id === topMoodId) || MOODS[0];
+      const days = new Set(list.map((m) => m.dayKey)).size;
+      const locMain = places[0] || '';
+      const firstDate = new Date(list[0].capturedAt);
+      const dayShift = (firstDate.getDay() + 6) % 7;
+      const mon = new Date(firstDate.getFullYear(), firstDate.getMonth(), firstDate.getDate() - dayShift);
+      const sun = new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() + 6);
+      const range = `${mon.toLocaleDateString(undefined, { month: 'short', day: 'numeric' })} – ${sun.toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}`;
+
+      let title = 'Small Moments, Big Week';
+      if (tone === 'minimal') title = `${days} Days, ${list.length} Frames`;
+      else if (tone === 'witty') title = locMain ? `Still in ${locMain}` : 'Unplanned & Mostly Awake';
+      else if (tone === 'casual') title = `My Week in ${list.length} Snaps`;
+      else title = locMain ? `Postcards From ${locMain}` : 'Warm Corners, Real Days';
+
+      let summary = '';
+      if (tone === 'poetic') summary = `${list.length} candid frame${list.length === 1 ? '' : 's'} across ${days} day${days === 1 ? '' : 's'}${locMain ? ` in ${locMain}` : ''}, carried by a ${topMood.label.toLowerCase()} rhythm.`;
+      else if (tone === 'casual') summary = `Snapped ${list.length} random photo${list.length === 1 ? '' : 's'} over ${days} day${days === 1 ? '' : 's'}${locMain ? ` around ${locMain}` : ''} — felt pretty ${topMood.label.toLowerCase()}.`;
+      else if (tone === 'witty') summary = `${list.length} unposed frames${locMain ? ` in ${locMain}` : ''}. Zero staging, mild chaos, unexpectedly ${topMood.label.toLowerCase()}.`;
+      else summary = `${list.length} frames · ${days} days · ${topMood.label}${locMain ? ` · ${locMain}` : ''}.`;
+      if (voiceQuote && tone !== 'minimal') summary += ` Voice note: “${voiceQuote.slice(0, 76)}${voiceQuote.length > 76 ? '…' : ''}”`;
+
+      let socialCaption = `${topMood.emoji} ${title}\n${list.length} random moments across ${days} day${days === 1 ? '' : 's'}${locMain ? ` in ${locMain}` : ''}.`;
+      if (voiceQuote) socialCaption += `\n“${voiceQuote.slice(0, 100)}${voiceQuote.length > 100 ? '…' : ''}”`;
+      else if (tone === 'witty') socialCaption += `\nProof I left my chair a few times this week.`;
+      else if (tone === 'poetic') socialCaption += `\nThe ordinary frames always end up being the favorites.`;
+
+      const hashtags = ['#StillWeek', '#WeeklyRecap', `#${topMood.label}Vibes`];
+      if (locMain) {
+        const cleanCity = locMain.split(',').pop().replace(/[^a-zA-Z0-9]/g, '');
+        if (cleanCity) hashtags.push(`#${cleanCity}`);
+      }
+
+      const override = state.storyOverrides[weekID];
+      const useOverride = override && override.tone === tone && override.hideExact === hideExact;
+
+      const slides = list.map((m, i) => {
+        const loc = locDisplay(m.location, hideExact);
+        const autoCap = (useOverride && override.slideCaptions && override.slideCaptions[i])
+          ? override.slideCaptions[i]
+          : i === 0
+            ? (loc ? `Week opened in ${loc}.` : `Opened in ${timeBucket(m.capturedAt).toLowerCase()} light.`)
+            : i === list.length - 1 && list.length >= 3
+              ? `Wrapped with a ${m.mood} frame.`
+              : `A ${m.mood} ${timeBucket(m.capturedAt).toLowerCase()} pause.`;
+        return {
+          ...m,
+          locLabel: loc,
+          weekday: new Date(m.capturedAt).toLocaleDateString(undefined, { weekday: 'long' }),
+          dateLabel: new Date(m.capturedAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }),
+          timeLabel: formatTime(m.capturedAt),
+          caption: autoCap,
+          subcaption: m.note || (m.voiceTranscript ? `“${m.voiceTranscript}”` : `${MOODS.find(x => x.id === m.mood)?.emoji || '🎞️'} ${m.mood}`),
+        };
+      });
+
+      return {
+        id: weekID,
+        range,
+        days,
+        topMood,
+        places,
+        voiceQuote,
+        tone,
+        title: useOverride ? override.title : title,
+        narrativeSummary: useOverride ? override.narrativeSummary : summary,
+        socialCaption: useOverride ? override.socialCaption : socialCaption,
+        hashtags: useOverride ? override.hashtags : hashtags,
+        generatedByAI: !!(useOverride && override.generatedByAI),
+        slides,
+      };
+    }
+
+    async function regenerateWithAI(weekID, tone, hideExact) {
+      const list = momentsForWeek(weekID);
+      if (!list.length) return null;
+      const provider = state.settings.aiProvider;
+      const promptLines = list.map((m, idx) => {
+        const loc = locDisplay(m.location, hideExact) || 'Unknown place';
+        return `Frame ${idx + 1}: ${new Date(m.capturedAt).toLocaleString()} | Location: ${loc} | Mood: ${m.mood} | Note: ${m.note || 'none'} | Voice transcript: ${m.voiceTranscript || 'none'}`;
+      }).join('\n');
+
+      const prompt = `You are writing a personal weekly photo story in a ${tone} tone for StillWeek.\nReturn STRICT JSON only:\n{"title":"3-5 word title","narrativeSummary":"2 warm sentences","socialCaption":"Ready-to-post 2-4 line caption","hashtags":["#StillWeek","...up to 5"],"slideCaptions":["short caption per frame"]}\n\nFrames:\n${promptLines}`;
+
+      let aiJSON = null;
+      try {
+        if (provider === 'gemini' && state.settings.geminiKey.trim()) {
+          const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(state.settings.geminiKey.trim())}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [{ parts: [{ text: prompt }] }],
+              generationConfig: { responseMimeType: 'application/json', temperature: 0.8 },
+            }),
+          });
+          if (res.ok) {
+            const data = await res.json();
+            const txt = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+            aiJSON = JSON.parse(txt.replace(/```json|```/g, '').trim());
+          }
+        } else if (provider === 'openAI' && state.settings.openAIKey.trim()) {
+          const res = await fetch('https://api.openai.com/v1/chat/completions', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              Authorization: `Bearer ${state.settings.openAIKey.trim()}`,
+            },
+            body: JSON.stringify({
+              model: 'gpt-4o-mini',
+              response_format: { type: 'json_object' },
+              messages: [
+                { role: 'system', content: 'Return valid JSON only.' },
+                { role: 'user', content: prompt },
+              ],
+            }),
+          });
+          if (res.ok) {
+            const data = await res.json();
+            const txt = data?.choices?.[0]?.message?.content || '';
+            aiJSON = JSON.parse(txt.replace(/```json|```/g, '').trim());
+          }
+        }
+      } catch (e) {
+        showToast('Cloud AI unreachable — used on-device story');
+      }
+
+      if (aiJSON && aiJSON.title) {
+        state.storyOverrides[weekID] = {
+          title: aiJSON.title,
+          narrativeSummary: aiJSON.narrativeSummary || '',
+          socialCaption: aiJSON.socialCaption || '',
+          hashtags: (aiJSON.hashtags || ['#StillWeek']).map(h => h.startsWith('#') ? h : `#${h}`).slice(0, 6),
+          slideCaptions: Array.isArray(aiJSON.slideCaptions) ? aiJSON.slideCaptions : null,
+          tone,
+          hideExact,
+          generatedByAI: true,
+        };
+      } else {
+        delete state.storyOverrides[weekID];
+      }
+      await dbSetMeta('storyOverrides', state.storyOverrides);
+      return buildStoryForWeek(weekID, tone, hideExact);
+    }
+
+    // ---------- Sample Week Generator (for instant testing) ----------
+    function makeSampleImage(colors, emoji, dayLabel, timeLabel, placeLabel) {
+      const c = document.createElement('canvas');
+      c.width = 720; c.height = 960;
+      const ctx = c.getContext('2d');
+      const g = ctx.createLinearGradient(0, 0, c.width, c.height);
+      g.addColorStop(0, colors[0]); g.addColorStop(1, colors[1]);
+      ctx.fillStyle = g; ctx.fillRect(0, 0, c.width, c.height);
+      const r = ctx.createRadialGradient(c.width * 0.68, c.height * 0.25, 10, c.width * 0.68, c.height * 0.25, 290);
+      r.addColorStop(0, 'rgba(255,255,255,0.38)'); r.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.fillStyle = r; ctx.fillRect(0, 0, c.width, c.height);
+      ctx.strokeStyle = 'rgba(255,255,255,0.16)'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(c.width / 2, c.height * 0.44, 210, 0, Math.PI * 2); ctx.stroke();
+      ctx.font = '112px system-ui, Apple Color Emoji, sans-serif';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(emoji, c.width / 2, c.height * 0.42);
+      ctx.font = '600 26px system-ui, sans-serif'; ctx.fillStyle = 'rgba(255,255,255,0.9)';
+      ctx.fillText(`${dayLabel.toUpperCase()} · ${timeLabel}`, c.width / 2, c.height * 0.57);
+      ctx.font = '500 22px system-ui, sans-serif'; ctx.fillStyle = 'rgba(255,255,255,0.75)';
+      ctx.fillText(`📍 ${placeLabel}`, c.width / 2, c.height * 0.62);
+      return c.toDataURL('image/jpeg', 0.84);
+    }
+
+    async function loadSampleWeek() {
+      const days = currentWeekDates();
+      const specs = [
+        [0, 9, 14, 'cozy', 'First pour-over by the sunny window.', 'Ritual Coffee', 'San Francisco', 'Slow Monday morning before emails kicked in.', ['#e5ad76', '#5f3728']],
+        [0, 17, 48, 'calm', 'Pink sky after work.', 'Dolores Park', 'San Francisco', '', ['#e08e7c', '#3c385c']],
+        [1, 12, 42, 'bright', 'Crisp air walking across the park.', 'Golden Gate Park', 'San Francisco', '', ['#569ec6', '#eed8a0']],
+        [2, 16, 18, 'calm', 'Sunlight across my desk.', 'Home Studio', 'San Francisco', 'Deep focus afternoon — great playlist.', ['#6e8f77', '#e0c492']],
+        [4, 13, 7, 'electric', 'Spontaneous lunch with old friends.', 'Ferry Building', 'San Francisco', 'We laughed so hard I almost missed the train.', ['#dc5540', '#2d2b38']],
+        [5, 10, 32, 'calm', 'Slow Saturday farmers market.', 'Civic Center', 'San Francisco', 'Grabbed peaches and sunflowers for home.', ['#468576', '#f2cf84']],
+        [6, 19, 26, 'cozy', 'Quiet Sunday evening candles & vinyl.', 'Living Room', 'San Francisco', '', ['#2a223a', '#c8703c']],
+      ];
+      for (const s of specs) {
+        const d = new Date(days[s[0]].getFullYear(), days[s[0]].getMonth(), days[s[0]].getDate(), s[1], s[2]);
+        const mood = MOODS.find(m => m.id === s[3]);
+        const moment = {
+          id: `sample-${s[0]}-${s[1]}-${s[2]}`,
+          weekID: isoWeekID(d),
+          dayKey: localDayKey(d),
+          capturedAt: d.getTime(),
+          mood: s[3],
+          note: s[4],
+          location: { placeName: s[5], city: s[6], region: 'CA' },
+          voiceDataURL: null,
+          voiceDuration: 0,
+          voiceTranscript: s[7],
+          dataURL: makeSampleImage(s[8], mood.emoji, d.toLocaleDateString(undefined, { weekday: 'long' }), formatTime(d.getTime()), s[5]),
+          isSample: true,
+        };
+        await dbSaveMoment(moment);
+      }
+      state.moments = await dbGetAllMoments();
+      render();
+      showToast('Loaded 7 sample moments for this week!');
+    }
+
+    // ---------- Native iPhone Random Reminders (.ics Calendar Export) ----------
+    function downloadRandomRemindersICS() {
+      const [sh, sm] = state.settings.activeStart.split(':').map(Number);
+      const [eh, em] = state.settings.activeEnd.split(':').map(Number);
+      const perDay = Math.max(1, Math.min(5, state.settings.photosPerDay));
+      const lines = [
+        'BEGIN:VCALENDAR',
+        'VERSION:2.0',
+        'PRODID:-//StillWeek//Random Daily Prompts//EN',
+        'CALSCALE:GREGORIAN',
+        'X-WR-CALNAME:StillWeek Nudges',
+      ];
+      const fmtICS = (d) => {
+        const p = (n) => String(n).padStart(2, '0');
+        return `${d.getUTCFullYear()}${p(d.getUTCMonth() + 1)}${p(d.getUTCDate())}T${p(d.getUTCHours())}${p(d.getUTCMinutes())}00Z`;
+      };
+      const base = new Date();
+      for (let offset = 0; offset < 14; offset++) {
+        const day = new Date(base.getFullYear(), base.getMonth(), base.getDate() + offset);
+        const startMin = sh * 60 + sm;
+        const endMin = Math.max(startMin + 60, eh * 60 + em);
+        const bucket = (endMin - startMin) / perDay;
+        for (let slot = 1; slot <= perDay; slot++) {
+          const bStart = startMin + (slot - 1) * bucket;
+          const randMin = Math.floor(bStart + Math.random() * Math.max(10, bucket - 10));
+          const evStart = new Date(day.getFullYear(), day.getMonth(), day.getDate(), Math.floor(randMin / 60), randMin % 60);
+          if (evStart < new Date()) continue;
+          const evEnd = new Date(evStart.getTime() + 10 * 60 * 1000);
+          lines.push(
+            'BEGIN:VEVENT',
+            `UID:stillweek-${localDayKey(evStart)}-${slot}@stillweek.local`,
+            `DTSTAMP:${fmtICS(new Date())}`,
+            `DTSTART:${fmtICS(evStart)}`,
+            `DTEND:${fmtICS(evEnd)}`,
+            `SUMMARY:StillWeek: Snap frame ${slot}/${perDay}`,
+            `DESCRIPTION:Pause for 10 seconds and capture what is right in front of you: ${location.href}`,
+            'BEGIN:VALARM',
+            'TRIGGER:PT0M',
+            'ACTION:DISPLAY',
+            `DESCRIPTION:Time for StillWeek frame ${slot}/${perDay}!`,
+            'END:VALARM',
+            'END:VEVENT'
+          );
+        }
+      }
+      lines.push('END:VCALENDAR');
+      const blob = new Blob([lines.join('\r\n')], { type: 'text/calendar;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'StillWeek-Random-Prompts.ics';
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
+      showToast('Calendar file created — tap to add 14 days of iPhone alerts!');
+    }
+
+    // ---------- Rendering: Main Tabs ----------
+    function render() {
+      document.querySelectorAll('.tab-btn').forEach((b) => {
+        b.classList.toggle('active', b.dataset.tab === state.tab);
+      });
+      const main = document.getElementById('appMain');
+      if (state.tab === 'today') renderToday(main);
+      else if (state.tab === 'stories') renderStories(main);
+      else renderSettings(main);
+    }
+
+    function renderToday(el) {
+      const todayKey = localDayKey();
+      const todayList = state.moments.filter((m) => m.dayKey === todayKey);
+      const maxPerDay = state.settings.photosPerDay;
+      const canAdd = todayList.length < maxPerDay;
+      const thisWeekID = isoWeekID();
+      const weekMoments = momentsForWeek(thisWeekID);
+      const currentStory = buildStoryForWeek(thisWeekID);
+      const dates = currentWeekDates();
+
+      el.innerHTML = `
+        <div class="row between">
+          <h1 class="h1">StillWeek</h1>
+          <button id="hdrCamBtn" class="icon-btn" aria-label="Take photo">📷</button>
+        </div>
+
+        <div class="row" style="flex-wrap:wrap;">
+          <span class="pill">◉ ${todayList.length}/${maxPerDay} today</span>
+          <span class="pill muted">🎞 ${weekMoments.length} this week</span>
+          <span class="pill muted">${weekRangeLabel(dates)}</span>
+        </div>
+
+        ${!isStandalone() ? `
+          <div class="note-box">
+            <strong>Install on your iPhone:</strong> In Safari tap <strong>Share (↑)</strong> → <strong>Add to Home Screen</strong> so StillWeek launches full-screen like a native app.
+          </div>` : ''}
+
+        <div class="hero">
+          <div class="row between" style="align-items:flex-start;">
+            <div style="display:flex;flex-direction:column;gap:5px;">
+              <span class="small" style="font-weight:800;letter-spacing:0.10em;color:var(--amber);">
+                ${canAdd ? `DAILY FRAMES · ${todayList.length}/${maxPerDay}` : 'DAILY QUOTA COMPLETE'}
+              </span>
+              <h2 class="h2" style="color:#fff;">
+                ${canAdd ? "Snap what's right in front of you." : `All ${maxPerDay} frames captured today!`}
+              </h2>
+              <p class="small" style="margin:0;color:rgba(255,255,255,0.78);line-height:1.4;">
+                ${canAdd ? 'Tags your location automatically & lets you record a quick voice note.' : 'Tap any frame below to play its voice note or edit details.'}
+              </p>
+            </div>
+            <span style="font-size:28px;">${canAdd ? '📸' : '✨'}</span>
+          </div>
+
+          <div class="slots">
+            ${Array.from({ length: maxPerDay }, (_, i) => `<div class="slot-bar ${i < todayList.length ? 'done' : ''}"></div>`).join('')}
+          </div>
+
+          ${canAdd ? `
+            <div class="row" style="gap:10px;">
+              <button id="takePhotoBtn" class="btn white" style="flex:1;">📷 Take Photo</button>
+              <button id="pickPhotoBtn" class="btn" style="width:auto;padding:14px 16px;background:rgba(255,255,255,0.16);color:#fff;">🖼 Library</button>
+            </div>` : ''}
+        </div>
+
+        ${todayList.length ? `
+          <div style="display:flex;flex-direction:column;gap:10px;">
+            <div class="row between">
+              <strong style="font-size:16px;">Today's Frames</strong>
+              <span class="small muted">Tap to edit / play</span>
+            </div>
+            <div class="strip">
+              ${todayList.map((m) => `
+                <button class="thumb" data-open-id="${m.id}">
+                  <img src="${m.dataURL}" alt="Captured moment" />
+                  <div class="scrim"></div>
+                  <div class="thumb-meta">
+                    <div class="small" style="font-weight:800;color:var(--amber);">${formatTime(m.capturedAt)} ${m.voiceDataURL ? '🎙' : ''} ${m.location ? '📍' : ''}</div>
+                    <div class="small" style="font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHTML(m.note || locDisplay(m.location) || m.mood)}</div>
+                  </div>
+                </button>`).join('')}
+            </div>
+          </div>` : ''}
+
+        <div class="card" style="display:flex;flex-direction:column;gap:12px;">
+          <div class="row between">
+            <strong style="font-size:16px;">This Week</strong>
+            <span class="small muted">${weekMoments.length} shots</span>
+          </div>
+          <div class="week-grid">
+            ${dates.map((d) => {
+              const dk = localDayKey(d);
+              const items = state.moments.filter((m) => m.dayKey === dk);
+              const last = items[items.length - 1];
+              const isToday = dk === todayKey;
+              return `
+                <div class="day-cell" ${last ? `data-open-id="${last.id}"` : ''}>
+                  <div class="day-box ${last ? 'filled' : isToday ? 'today' : ''}">
+                    ${last ? `<img src="${last.dataURL}" alt="" />` : isToday ? `<span style="color:var(--accent);font-weight:800;">+</span>` : ''}
+                  </div>
+                  ${items.length > 1 ? `<span class="day-badge">${items.length}</span>` : ''}
+                  <span class="small" style="font-weight:${isToday ? '800' : '600'};color:${isToday ? 'var(--accent)' : 'var(--muted)'};">
+                    ${d.toLocaleDateString(undefined, { weekday: 'narrow' })}
+                  </span>
+                </div>`;
+            }).join('')}
+          </div>
+        </div>
+
+        ${currentStory ? `
+          <button id="teaserStoryBtn" class="card row between" style="text-align:left;">
+            <div class="row" style="gap:12px;min-width:0;">
+              <div style="width:52px;height:68px;border-radius:14px;background:var(--hero);color:#fff;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;">▶</div>
+              <div style="min-width:0;">
+                <div class="small" style="font-weight:800;color:var(--accent);letter-spacing:0.06em;">${currentStory.generatedByAI ? 'AI STORY READY' : 'WEEKLY STORY READY'}</div>
+                <div style="font-weight:800;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHTML(currentStory.title)}</div>
+                <div class="small muted">${currentStory.slides.length} shots · ${currentStory.days} days</div>
+              </div>
+            </div>
+            <span class="muted" style="font-size:20px;font-weight:700;">›</span>
+          </button>` : `
+          <button id="seedHintBtn" class="btn soft">✨ Load 7 Sample Moments to Preview Story</button>`}
+      `;
+
+      document.getElementById('hdrCamBtn').onclick = () => canAdd ? document.getElementById('cameraInput').click() : showToast(`Daily limit (${maxPerDay}) reached`);
+      document.getElementById('takePhotoBtn')?.addEventListener('click', () => document.getElementById('cameraInput').click());
+      document.getElementById('pickPhotoBtn')?.addEventListener('click', () => document.getElementById('libraryInput').click());
+      document.getElementById('teaserStoryBtn')?.addEventListener('click', () => openStoryPlayer(thisWeekID));
+      document.getElementById('seedHintBtn')?.addEventListener('click', loadSampleWeek);
+      el.querySelectorAll('[data-open-id]').forEach((node) => {
+        node.onclick = () => openMomentDetail(node.dataset.openId);
+      });
+    }
+
+    function renderStories(el) {
+      const ids = weekIDsDescending();
+      if (!ids.length) {
+        el.innerHTML = `
+          <h1 class="h1">Stories</h1>
+          <div class="card" style="text-align:center;padding:32px 20px;display:flex;flex-direction:column;gap:12px;">
+            <div style="font-size:48px;">🎞️</div>
+            <h2 class="h2">Your first story starts today</h2>
+            <p class="small muted" style="margin:0;line-height:1.5;">Snap a photo with your iPhone camera or load a sample week to preview the animated reel and Share Studio.</p>
+            <button id="emptySeed" class="btn primary">✨ Load Sample Week</button>
+          </div>`;
+        document.getElementById('emptySeed').onclick = loadSampleWeek;
+        return;
+      }
+
+      const latest = buildStoryForWeek(ids[0]);
+      const cover = latest.slides[latest.slides.length - 1].dataURL;
+
+      el.innerHTML = `
+        <h1 class="h1">Stories</h1>
+        <button id="heroPlayBtn" style="position:relative;height:365px;width:100%;border-radius:26px;overflow:hidden;padding:0;text-align:left;box-shadow:0 16px 36px rgba(0,0,0,0.22);">
+          <img src="${cover}" style="width:100%;height:100%;object-fit:cover;display:block;" />
+          <div class="scrim"></div>
+          <div style="position:absolute;left:20px;right:20px;bottom:20px;color:#fff;display:flex;flex-direction:column;gap:8px;">
+            <div class="row">
+              <span class="pill solid">${latest.generatedByAI ? '✨ AI STORY' : 'THIS WEEK'}</span>
+              <span class="pill dark">${latest.slides.length} shots · ${latest.days}d</span>
+            </div>
+            <h2 style="margin:0;font-size:28px;font-weight:800;line-height:1.1;">${escapeHTML(latest.title)}</h2>
+            <p class="small" style="margin:0;color:rgba(255,255,255,0.84);line-height:1.4;">${escapeHTML(latest.narrativeSummary)}</p>
+            ${latest.places.length ? `<span class="small" style="color:var(--amber);font-weight:700;">📍 ${escapeHTML(latest.places.slice(0, 2).join(' · '))}</span>` : ''}
+            <span class="btn white sm" style="margin-top:4px;align-self:flex-start;">▶ Play Reel</span>
+          </div>
+        </button>
+
+        <div class="card" style="display:flex;flex-direction:column;gap:10px;">
+          <div class="row between">
+            <span class="small" style="font-weight:800;color:var(--accent);">Social Caption Ready</span>
+            <span class="small muted">${TONES.find(t => t.id === latest.tone).emoji} ${latest.tone}</span>
+          </div>
+          <p style="margin:0;font-size:13.5px;white-space:pre-line;line-height:1.45;">${escapeHTML(latest.socialCaption)}</p>
+          <button id="openShareBtn" class="btn primary">Edit Caption &amp; Share to Social / Messages</button>
+        </div>
+
+        ${ids.length > 1 ? `
+          <strong style="font-size:16px;padding-top:4px;">Previous Weeks</strong>
+          ${ids.slice(1).map((wid) => {
+            const st = buildStoryForWeek(wid);
+            return `
+              <button class="card row between" data-week="${wid}" style="text-align:left;">
+                <div>
+                  <div style="font-weight:700;font-size:15px;">${escapeHTML(st.title)}</div>
+                  <div class="small muted">${st.range} · ${st.slides.length} shots</div>
+                </div>
+                <span style="font-size:22px;">${st.topMood.emoji}</span>
+              </button>`;
+          }).join('')}` : ''}
+      `;
+
+      document.getElementById('heroPlayBtn').onclick = () => openStoryPlayer(latest.id);
+      document.getElementById('openShareBtn').onclick = () => openShareStudio(latest.id);
+      el.querySelectorAll('[data-week]').forEach((b) => b.onclick = () => openStoryPlayer(b.dataset.week));
+    }
+
+    function renderSettings(el) {
+      const s = state.settings;
+      el.innerHTML = `
+        <h1 class="h1">Settings</h1>
+
+        <div class="card" style="display:flex;flex-direction:column;gap:12px;">
+          <span class="field-label">Daily Random Nudges (1–5/day)</span>
+          <div class="row between">
+            <span style="font-size:14px;font-weight:600;">Photos per day</span>
+            <div class="row">
+              <button id="decPPD" class="btn soft sm">−</button>
+              <strong style="font-size:18px;color:var(--accent);min-width:24px;text-align:center;">${s.photosPerDay}</strong>
+              <button id="incPPD" class="btn soft sm">+</button>
+            </div>
+          </div>
+          <div class="row">
+            <div style="flex:1;">
+              <label class="small muted">Earliest</label>
+              <input id="setStart" type="time" class="input" value="${s.activeStart}" />
+            </div>
+            <div style="flex:1;">
+              <label class="small muted">Latest</label>
+              <input id="setEnd" type="time" class="input" value="${s.activeEnd}" />
+            </div>
+          </div>
+          <button id="icsBtn" class="btn primary">📅 Add 14 Days of Random iPhone Alerts</button>
+          <p class="small muted" style="margin:0;line-height:1.4;">Downloads a calendar file with randomized daily notifications inside your active hours so your iPhone actually nudges you even when StillWeek is closed.</p>
+        </div>
+
+        <div class="card" style="display:flex;flex-direction:column;gap:10px;">
+          <span class="field-label">AI Story &amp; Caption Engine</span>
+          <select id="aiProv">
+            <option value="onDevice" ${s.aiProvider === 'onDevice' ? 'selected' : ''}>On-Device Smart Story (No Key Needed)</option>
+            <option value="gemini" ${s.aiProvider === 'gemini' ? 'selected' : ''}>Google Gemini API (gemini-2.5-flash)</option>
+            <option value="openAI" ${s.aiProvider === 'openAI' ? 'selected' : ''}>OpenAI API (gpt-4o-mini)</option>
+          </select>
+          ${s.aiProvider === 'gemini' ? `<input id="geminiKey" type="password" class="input" placeholder="Gemini API key (stored only on this phone)" value="${escapeHTML(s.geminiKey)}" />` : ''}
+          ${s.aiProvider === 'openAI' ? `<input id="openAIKey" type="password" class="input" placeholder="OpenAI API key (stored only on this phone)" value="${escapeHTML(s.openAIKey)}" />` : ''}
+          <label class="small muted">Default Tone</label>
+          <select id="toneSel">
+            ${TONES.map(t => `<option value="${t.id}" ${s.storyTone === t.id ? 'selected' : ''}>${t.emoji} ${t.label}</option>`).join('')}
+          </select>
+        </div>
+
+        <div class="card" style="padding:4px 16px;">
+          <label class="toggle-row"><span>Tag GPS location</span><input id="togLoc" type="checkbox" ${s.includeLocation ? 'checked' : ''} /></label>
+          <label class="toggle-row"><span>Hide exact spot in social posts (City only)</span><input id="togPriv" type="checkbox" ${s.hideExactLocation ? 'checked' : ''} /></label>
+          <label class="toggle-row"><span>Include hashtags by default</span><input id="togTags" type="checkbox" ${s.includeHashtags ? 'checked' : ''} /></label>
+        </div>
+
+        <div class="card" style="display:flex;flex-direction:column;gap:10px;">
+          <span class="field-label">Demo &amp; Data</span>
+          <button id="seedBtn" class="btn soft">✨ Load 7 Sample Moments</button>
+          <button id="clearBtn" class="btn danger">🗑 Clear All Saved Photos &amp; Audio</button>
+        </div>
+      `;
+
+      const save = async () => { await dbSetMeta('settings', state.settings); };
+      document.getElementById('decPPD').onclick = () => { s.photosPerDay = Math.max(1, s.photosPerDay - 1); save(); render(); };
+      document.getElementById('incPPD').onclick = () => { s.photosPerDay = Math.min(5, s.photosPerDay + 1); save(); render(); };
+      document.getElementById('setStart').onchange = (e) => { s.activeStart = e.target.value; save(); };
+      document.getElementById('setEnd').onchange = (e) => { s.activeEnd = e.target.value; save(); };
+      document.getElementById('icsBtn').onclick = downloadRandomRemindersICS;
+      document.getElementById('aiProv').onchange = (e) => { s.aiProvider = e.target.value; save(); render(); };
+      document.getElementById('geminiKey')?.addEventListener('input', (e) => { s.geminiKey = e.target.value; save(); });
+      document.getElementById('openAIKey')?.addEventListener('input', (e) => { s.openAIKey = e.target.value; save(); });
+      document.getElementById('toneSel').onchange = (e) => { s.storyTone = e.target.value; save(); };
+      document.getElementById('togLoc').onchange = (e) => { s.includeLocation = e.target.checked; save(); };
+      document.getElementById('togPriv').onchange = (e) => { s.hideExactLocation = e.target.checked; save(); };
+      document.getElementById('togTags').onchange = (e) => { s.includeHashtags = e.target.checked; save(); };
+      document.getElementById('seedBtn').onclick = loadSampleWeek;
+      document.getElementById('clearBtn').onclick = async () => {
+        if (!confirm('Delete all photos, voice notes, and stories stored on this phone?')) return;
+        await dbClearMoments();
+        state.moments = [];
+        state.storyOverrides = {};
+        await dbSetMeta('storyOverrides', {});
+        render();
+        showToast('All data cleared');
+      };
+    }
+
+    // ---------- Capture Overlay (Real Camera + GPS + Voice Note) ----------
+    async function handlePickedFile(file) {
+      if (!file) return;
+      try {
+        const dataURL = await compressImageFile(file);
+        state.capture = {
+          dataURL, mood: 'spontaneous', note: '', location: null, locLoading: state.settings.includeLocation,
+          voiceDataURL: null, voiceDuration: 0, voiceTranscript: '', isRecording: false,
+          recorder: null, chunks: [], recTimer: null, recognition: null,
+        };
+        document.getElementById('captureOverlay').classList.remove('hidden');
+        renderCapture();
+
+        if (state.settings.includeLocation) {
+          const loc = await detectLocation();
+          state.capture.location = loc;
+          state.capture.locLoading = false;
+          if (!document.getElementById('captureOverlay').classList.contains('hidden')) renderCapture();
+        }
+      } catch (_) {
+        showToast('Could not read that photo');
+      }
+    }
+
+    function stopCaptureRecording() {
+      const cap = state.capture;
+      clearInterval(cap.recTimer);
+      try { cap.recognition?.stop(); } catch (_) {}
+      if (cap.recorder && cap.recorder.state !== 'inactive') {
+        cap.recorder.stop();
+      }
+      cap.isRecording = false;
+    }
+
+    async function toggleVoiceRecord() {
+      const cap = state.capture;
+      if (cap.isRecording) {
+        stopCaptureRecording();
+        return;
+      }
+      if (!navigator.mediaDevices?.getUserMedia) {
+        showToast('Voice recording needs HTTPS or Safari permissions');
+        return;
+      }
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        cap.chunks = [];
+        cap.voiceDuration = 0;
+        const mime = MediaRecorder.isTypeSupported('audio/mp4') ? 'audio/mp4' : 'audio/webm';
+        const recorder = new MediaRecorder(stream, mime ? { mimeType: mime } : undefined);
+        cap.recorder = recorder;
+        cap.isRecording = true;
+
+        // Optional live speech-to-text transcription
+        const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (SpeechRec) {
+          try {
+            const rec = new SpeechRec();
+            rec.continuous = true;
+            rec.interimResults = false;
+            rec.onresult = (ev) => {
+              let txt = '';
+              for (let i = 0; i < ev.results.length; i++) txt += ev.results[i][0].transcript + ' ';
+              cap.voiceTranscript = txt.trim();
+            };
+            rec.start();
+            cap.recognition = rec;
+          } catch (_) {}
+        }
+
+        recorder.ondataavailable = (e) => { if (e.data.size > 0) cap.chunks.push(e.data); };
+        recorder.onstop = () => {
+          stream.getTracks().forEach((t) => t.stop());
+          const blob = new Blob(cap.chunks, { type: recorder.mimeType || 'audio/mp4' });
+          const fr = new FileReader();
+          fr.onload = () => {
+            cap.voiceDataURL = fr.result;
+            cap.isRecording = false;
+            renderCapture();
+          };
+          fr.readAsDataURL(blob);
+        };
+        recorder.start();
+        cap.recTimer = setInterval(() => {
+          cap.voiceDuration += 1;
+          const lbl = document.getElementById('recBtnLbl');
+          if (lbl) lbl.textContent = `Stop (${cap.voiceDuration}s)`;
+          if (cap.voiceDuration >= 45) stopCaptureRecording();
+        }, 1000);
+        renderCapture();
+      } catch (_) {
+        showToast('Microphone permission denied');
+      }
+    }
+
+    function renderCapture() {
+      const ov = document.getElementById('captureOverlay');
+      const cap = state.capture;
+      const locText = cap.locLoading ? 'Detecting location…' : (locDisplay(cap.location, false) || 'No location tag');
+
+      ov.innerHTML = `
+        <div class="overlay-scroll">
+          <div class="row between">
+            <button id="capCancel" style="font-size:15px;font-weight:700;color:rgba(255,255,255,0.75);">Cancel</button>
+            <strong style="font-size:14px;">${formatTime(Date.now())}</strong>
+            <span style="width:46px;"></span>
+          </div>
+
+          <img src="${cap.dataURL}" style="width:100%;height:300px;object-fit:cover;border-radius:24px;" />
+
+          <div class="row" style="flex-wrap:wrap;">
+            <span class="pill dark">📍 ${escapeHTML(locText)}</span>
+            <span class="pill dark">Frame ${state.moments.filter(m => m.dayKey === localDayKey()).length + 1}/${state.settings.photosPerDay}</span>
+          </div>
+
+          <div style="background:rgba(255,255,255,0.10);border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:10px;">
+            <div class="row between">
+              <span class="field-label">🎙 Voice Note (Optional)</span>
+              ${cap.voiceDataURL ? `<span class="small" style="color:var(--amber);font-weight:700;">${cap.voiceDuration}s</span>` : ''}
+            </div>
+            <div class="row">
+              <button id="capVoiceBtn" class="btn sm ${cap.isRecording ? 'danger' : 'white'}" style="${cap.isRecording ? 'background:#e5484d;color:#fff;' : ''}">
+                ${cap.isRecording ? `<span class="rec-dot"></span> <span id="recBtnLbl">Stop (${cap.voiceDuration}s)</span>` : (cap.voiceDataURL ? 'Re-record' : '🎙 Describe feeling')}
+              </button>
+              ${cap.voiceDataURL && !cap.isRecording ? `<button id="capDelVoice" class="btn sm" style="background:rgba(255,255,255,0.14);color:#fff;">🗑</button>` : ''}
+            </div>
+            ${cap.voiceDataURL ? `<audio src="${cap.voiceDataURL}" controls style="width:100%;height:36px;"></audio>` : ''}
+            <input id="capTranscript" class="input" placeholder="Optional transcript / feeling (used in AI story)" value="${escapeHTML(cap.voiceTranscript)}" />
+          </div>
+
+          <div>
+            <span class="field-label" style="display:block;margin-bottom:6px;">1-Line Note</span>
+            <input id="capNote" class="input" placeholder="Coffee before the rain started..." value="${escapeHTML(cap.note)}" />
+          </div>
+
+          <div>
+            <span class="field-label" style="display:block;margin-bottom:8px;">Mood</span>
+            <div class="strip">
+              ${MOODS.map(m => `
+                <button data-mood="${m.id}" class="pill ${cap.mood === m.id ? '' : 'dark'}" style="flex-shrink:0;padding:8px 13px;${cap.mood === m.id ? 'background:#fff;color:#111;' : ''}">
+                  ${m.emoji} ${m.label}
+                </button>`).join('')}
+            </div>
+          </div>
+
+          <button id="capSave" class="btn" style="background:var(--amber);color:#111;">Save to This Week's Story</button>
+        </div>
+      `;
+
+      document.getElementById('capCancel').onclick = () => {
+        stopCaptureRecording();
+        ov.classList.add('hidden');
+      };
+      document.getElementById('capVoiceBtn').onclick = toggleVoiceRecord;
+      document.getElementById('capDelVoice')?.addEventListener('click', () => {
+        cap.voiceDataURL = null; cap.voiceDuration = 0; renderCapture();
+      });
+      document.getElementById('capNote').oninput = (e) => { cap.note = e.target.value; };
+      document.getElementById('capTranscript').oninput = (e) => { cap.voiceTranscript = e.target.value; };
+      ov.querySelectorAll('[data-mood]').forEach((b) => {
+        b.onclick = () => { cap.mood = b.dataset.mood; renderCapture(); };
+      });
+      document.getElementById('capSave').onclick = async () => {
+        if (cap.isRecording) return showToast('Stop recording first');
+        const now = Date.now();
+        const moment = {
+          id: `m-${now}-${Math.random().toString(36).slice(2, 7)}`,
+          weekID: isoWeekID(new Date(now)),
+          dayKey: localDayKey(new Date(now)),
+          capturedAt: now,
+          mood: cap.mood,
+          note: cap.note.trim(),
+          location: cap.location,
+          voiceDataURL: cap.voiceDataURL,
+          voiceDuration: cap.voiceDuration,
+          voiceTranscript: cap.voiceTranscript.trim(),
+          dataURL: cap.dataURL,
+        };
+        await dbSaveMoment(moment);
+        state.moments = await dbGetAllMoments();
+        delete state.storyOverrides[moment.weekID];
+        await dbSetMeta('storyOverrides', state.storyOverrides);
+        ov.classList.add('hidden');
+        state.tab = 'today';
+        render();
+        showToast('Saved to this week’s story!');
+      };
+    }
+
+    // ---------- Moment Detail Overlay ----------
+    function openMomentDetail(id) {
+      const m = state.moments.find((x) => x.id === id);
+      if (!m) return;
+      const ov = document.getElementById('detailOverlay');
+      ov.classList.remove('hidden');
+      let mood = m.mood;
+
+      const draw = () => {
+        ov.innerHTML = `
+          <div class="overlay-scroll">
+            <div class="row between">
+              <button id="detClose" style="font-weight:700;color:var(--accent);">Close</button>
+              <strong>${new Date(m.capturedAt).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' })}</strong>
+              <button id="detSave" style="font-weight:800;color:var(--accent);">Save</button>
+            </div>
+            <img src="${m.dataURL}" style="width:100%;height:320px;object-fit:cover;border-radius:22px;" />
+            <div class="row" style="flex-wrap:wrap;">
+              <span class="pill muted">${formatTime(m.capturedAt)}</span>
+              ${m.location ? `<span class="pill muted">📍 ${escapeHTML(locDisplay(m.location, false))}</span>` : ''}
+            </div>
+            ${m.voiceDataURL ? `<audio src="${m.voiceDataURL}" controls style="width:100%;"></audio>` : ''}
+            <div>
+              <span class="field-label" style="display:block;margin-bottom:6px;">Voice Transcript / Feeling</span>
+              <input id="detTrans" class="input" value="${escapeHTML(m.voiceTranscript || '')}" placeholder="Optional feeling or transcript..." />
+            </div>
+            <div>
+              <span class="field-label" style="display:block;margin-bottom:6px;">1-Line Note</span>
+              <input id="detNote" class="input" value="${escapeHTML(m.note || '')}" />
+            </div>
+            <div class="strip">
+              ${MOODS.map(item => `
+                <button data-dm="${item.id}" class="pill ${mood === item.id ? 'solid' : 'muted'}" style="flex-shrink:0;padding:8px 12px;">
+                  ${item.emoji} ${item.label}
+                </button>`).join('')}
+            </div>
+            <button id="detDel" class="btn danger">🗑 Delete this moment</button>
+          </div>`;
+        document.getElementById('detClose').onclick = () => ov.classList.add('hidden');
+        ov.querySelectorAll('[data-dm]').forEach((b) => { b.onclick = () => { mood = b.dataset.dm; draw(); }; });
+        document.getElementById('detSave').onclick = async () => {
+          m.note = document.getElementById('detNote').value.trim();
+          m.voiceTranscript = document.getElementById('detTrans').value.trim();
+          m.mood = mood;
+          await dbSaveMoment(m);
+          state.moments = await dbGetAllMoments();
+          ov.classList.add('hidden');
+          render();
+          showToast('Moment updated');
+        };
+        document.getElementById('detDel').onclick = async () => {
+          await dbDeleteMoment(m.id);
+          state.moments = await dbGetAllMoments();
+          ov.classList.add('hidden');
+          render();
+          showToast('Moment deleted');
+        };
+      };
+      draw();
+    }
+
+    // ---------- Story Player Overlay ----------
+    function stopPlayerAudio() {
+      if (state.player.audio) {
+        state.player.audio.pause();
+        state.player.audio = null;
+      }
+    }
+
+    function playSlideAudio() {
+      stopPlayerAudio();
+      const { story, index, muted, paused } = state.player;
+      if (!story || muted || paused || index >= story.slides.length) return;
+      const sl = story.slides[index];
+      if (!sl.voiceDataURL) return;
+      const a = new Audio(sl.voiceDataURL);
+      a.play().catch(() => {});
+      state.player.audio = a;
+    }
+
+    function openStoryPlayer(weekID) {
+      const story = buildStoryForWeek(weekID);
+      if (!story) return;
+      state.player = { active: true, showCover: true, index: 0, progress: 0, paused: false, muted: false, timer: null, audio: null, story };
+      document.getElementById('storyOverlay').classList.remove('hidden');
+      renderStoryPlayer();
+
+      state.player.timer = setInterval(() => {
+        const p = state.player;
+        if (!p.active || p.showCover || p.paused) return;
+        const sl = p.story.slides[p.index];
+        const dur = (sl && sl.voiceDuration > 0 && !p.muted) ? Math.min(12, Math.max(state.settings.slideDuration, sl.voiceDuration + 0.5)) : state.settings.slideDuration;
+        const step = 0.05 / dur;
+        if (p.progress + step >= 1) {
+          stopPlayerAudio();
+          if (p.index < p.story.slides.length) {
+            p.index += 1; p.progress = 0; renderStoryPlayer(); playSlideAudio();
+          } else {
+            p.paused = true; p.progress = 1;
+          }
+        } else {
+          p.progress += step;
+          const bar = document.getElementById(`sb-${p.index}`);
+          if (bar) bar.style.width = `${Math.min(100, p.progress * 100)}%`;
+        }
+      }, 50);
+    }
+
+    function closeStoryPlayer() {
+      clearInterval(state.player.timer);
+      stopPlayerAudio();
+      state.player.active = false;
+      document.getElementById('storyOverlay').classList.add('hidden');
+    }
+
+    function renderStoryPlayer() {
+      const ov = document.getElementById('storyOverlay');
+      const p = state.player;
+      const story = p.story;
+
+      if (p.showCover) {
+        ov.innerHTML = `
+          <div style="flex:1;background:var(--hero);padding:calc(var(--safe-top) + 18px) 22px calc(var(--safe-bottom) + 28px);display:flex;flex-direction:column;justify-content:space-between;text-align:center;">
+            <div class="row between">
+              <span class="pill dark">${story.generatedByAI ? '✨ AI Story' : 'Weekly Reel'}</span>
+              <button id="spClose" class="btn sm" style="background:rgba(255,255,255,0.16);color:#fff;border-radius:999px;">✕</button>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:12px;">
+              <div style="font-size:66px;">${story.topMood.emoji}</div>
+              <div class="small" style="font-weight:800;letter-spacing:0.18em;color:var(--amber);">${story.range.toUpperCase()} · ${story.slides.length} SHOTS</div>
+              <h2 style="margin:0;font-size:32px;font-weight:800;line-height:1.12;">${escapeHTML(story.title)}</h2>
+              <p style="margin:0;font-size:15px;line-height:1.45;color:rgba(255,255,255,0.84);">${escapeHTML(story.narrativeSummary)}</p>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:10px;">
+              <button id="spPlay" class="btn white">▶ Play ${story.slides.length}-Frame Reel</button>
+              <button id="spShare" class="btn" style="background:rgba(255,255,255,0.16);color:#fff;">Share / Post Studio</button>
+            </div>
+          </div>`;
+        document.getElementById('spClose').onclick = closeStoryPlayer;
+        document.getElementById('spPlay').onclick = () => { p.showCover = false; renderStoryPlayer(); playSlideAudio(); };
+        document.getElementById('spShare').onclick = () => { closeStoryPlayer(); openShareStudio(story.id); };
+        return;
+      }
+
+      const total = story.slides.length + 1;
+      const bars = Array.from({ length: total }, (_, i) => {
+        const w = i < p.index ? 100 : i === p.index ? Math.round(p.progress * 100) : 0;
+        return `<div class="story-bar"><div id="sb-${i}" style="width:${w}%"></div></div>`;
+      }).join('');
+
+      if (p.index >= story.slides.length) {
+        ov.innerHTML = `
+          <div style="flex:1;background:var(--hero);padding:calc(var(--safe-top) + 14px) 22px calc(var(--safe-bottom) + 28px);display:flex;flex-direction:column;justify-content:space-between;text-align:center;">
+            <div style="display:flex;flex-direction:column;gap:12px;">
+              <div class="story-bars">${bars}</div>
+              <div class="row" style="justify-content:flex-end;">
+                <button id="spClose" class="btn sm" style="background:rgba(255,255,255,0.16);color:#fff;border-radius:999px;">✕</button>
+              </div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:14px;">
+              <div style="font-size:52px;">✨</div>
+              <h2 class="h2">Ready to post or send?</h2>
+              <p style="margin:0;white-space:pre-line;background:rgba(255,255,255,0.10);padding:14px;border-radius:16px;font-size:14px;line-height:1.45;">${escapeHTML(story.socialCaption)}</p>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:10px;">
+              <button id="spShare" class="btn white">Open Share &amp; Post Studio</button>
+              <button id="spReplay" class="btn" style="color:rgba(255,255,255,0.85);">↺ Replay</button>
+            </div>
+          </div>`;
+        document.getElementById('spClose').onclick = closeStoryPlayer;
+        document.getElementById('spShare').onclick = () => { closeStoryPlayer(); openShareStudio(story.id); };
+        document.getElementById('spReplay').onclick = () => { p.index = 0; p.progress = 0; p.paused = false; renderStoryPlayer(); playSlideAudio(); };
+        return;
+      }
+
+      const sl = story.slides[p.index];
+      ov.innerHTML = `
+        <div style="position:relative;flex:1;overflow:hidden;">
+          <img src="${sl.dataURL}" class="kb ${p.paused ? 'paused' : ''}" style="width:100%;height:100%;object-fit:cover;display:block;" />
+          <div class="scrim"></div>
+          <div style="position:absolute;inset:0;display:flex;z-index:2;">
+            <div id="tapL" style="width:35%;height:100%;"></div>
+            <div id="tapR" style="width:65%;height:100%;"></div>
+          </div>
+          <div style="position:absolute;top:calc(var(--safe-top) + 12px);left:12px;right:12px;z-index:3;display:flex;flex-direction:column;gap:10px;">
+            <div class="story-bars">${bars}</div>
+            <div class="row between">
+              <div>
+                <div style="font-size:13px;font-weight:800;">${escapeHTML(story.title)}</div>
+                <div class="small" style="color:rgba(255,255,255,0.75);">${story.range}</div>
+              </div>
+              <div class="row" style="gap:6px;">
+                <button id="spMute" class="btn sm" style="background:rgba(0,0,0,0.42);color:#fff;border-radius:999px;">${p.muted ? '🔇' : '🔊'}</button>
+                <button id="spPause" class="btn sm" style="background:rgba(0,0,0,0.42);color:#fff;border-radius:999px;">${p.paused ? '▶' : '⏸'}</button>
+                <button id="spClose" class="btn sm" style="background:rgba(0,0,0,0.42);color:#fff;border-radius:999px;">✕</button>
+              </div>
+            </div>
+          </div>
+          <div style="position:absolute;left:20px;right:20px;bottom:calc(var(--safe-bottom) + 34px);z-index:3;display:flex;flex-direction:column;gap:6px;pointer-events:none;">
+            <div class="row" style="flex-wrap:wrap;">
+              ${sl.locLabel ? `<span class="pill dark">📍 ${escapeHTML(sl.locLabel)}</span>` : ''}
+              ${sl.voiceDataURL ? `<span class="pill" style="background:var(--amber);color:#111;">🎙 Voice</span>` : ''}
+            </div>
+            <div class="small" style="font-weight:800;letter-spacing:0.12em;color:var(--amber);">${sl.weekday.toUpperCase()} · ${sl.dateLabel} · ${sl.timeLabel}</div>
+            <div style="font-size:24px;font-weight:800;line-height:1.18;">${escapeHTML(sl.caption)}</div>
+            <div style="font-size:14px;color:rgba(255,255,255,0.88);">${escapeHTML(sl.subcaption)}</div>
+          </div>
+        </div>`;
+
+      document.getElementById('spClose').onclick = closeStoryPlayer;
+      document.getElementById('spMute').onclick = () => {
+        p.muted = !p.muted;
+        if (p.muted) stopPlayerAudio(); else playSlideAudio();
+        renderStoryPlayer();
+      };
+      document.getElementById('spPause').onclick = () => {
+        p.paused = !p.paused;
+        if (p.paused) p.audio?.pause(); else if (!p.muted) p.audio?.play().catch(() => {});
+        renderStoryPlayer();
+      };
+      document.getElementById('tapL').onclick = () => {
+        stopPlayerAudio();
+        if (p.index > 0) p.index -= 1;
+        p.progress = 0; renderStoryPlayer(); playSlideAudio();
+      };
+      document.getElementById('tapR').onclick = () => {
+        stopPlayerAudio();
+        p.index += 1; p.progress = 0; renderStoryPlayer(); playSlideAudio();
+      };
+    }
+
+    // ---------- Share & Post Studio (9:16, 4:5, 1:1 + Native iPhone Share Sheet) ----------
+    function openShareStudio(weekID) {
+      const story = buildStoryForWeek(weekID);
+      if (!story) return;
+      state.share = { weekID, captionDraft: story.socialCaption, generating: false };
+      document.getElementById('shareOverlay').classList.remove('hidden');
+      renderShareStudio();
+    }
+
+    async function renderCollageBlob(story, fmt) {
+      const c = document.createElement('canvas');
+      c.width = fmt.w; c.height = fmt.h;
+      const ctx = c.getContext('2d');
+      const g = ctx.createLinearGradient(0, 0, c.width, c.height);
+      g.addColorStop(0, '#1d1924'); g.addColorStop(0.55, '#3d2830'); g.addColorStop(1, '#7c3f2c');
+      ctx.fillStyle = g; ctx.fillRect(0, 0, c.width, c.height);
+
+      ctx.fillStyle = '#f9b58d'; ctx.font = '700 28px -apple-system, system-ui, sans-serif';
+      ctx.fillText(`STILLWEEK · ${story.range.toUpperCase()}`, 60, 100);
+      ctx.fillStyle = '#ffffff'; ctx.font = '800 58px -apple-system, system-ui, sans-serif';
+      ctx.fillText(story.title.slice(0, 26), 60, 174);
+
+      const items = story.slides.slice(0, fmt.id === '1:1' ? 6 : 9);
+      const cols = items.length <= 4 ? 2 : 3;
+      const gap = 22;
+      const topY = 228;
+      const bottomPad = 110;
+      const rows = Math.ceil(items.length / cols);
+      const tileW = (c.width - 120 - gap * (cols - 1)) / cols;
+      const tileH = (c.height - topY - bottomPad - gap * (rows - 1)) / rows;
+
+      for (let i = 0; i < items.length; i++) {
+        const s = items[i];
+        const img = await new Promise((res) => { const im = new Image(); im.onload = () => res(im); im.src = s.dataURL; });
+        const x = 60 + (i % cols) * (tileW + gap);
+        const y = topY + Math.floor(i / cols) * (tileH + gap);
+        ctx.save();
+        ctx.beginPath(); ctx.roundRect(x, y, tileW, tileH, 26); ctx.clip();
+        const sc = Math.max(tileW / img.width, tileH / img.height);
+        ctx.drawImage(img, x + (tileW - img.width * sc) / 2, y + (tileH - img.height * sc) / 2, img.width * sc, img.height * sc);
+        ctx.fillStyle = 'rgba(0,0,0,0.48)';
+        ctx.fillRect(x, y + tileH - 58, tileW, 58);
+        ctx.fillStyle = '#f9b58d'; ctx.font = '700 22px -apple-system, system-ui, sans-serif';
+        const dShort = new Date(s.capturedAt).toLocaleDateString(undefined, { weekday: 'short' }).toUpperCase();
+        ctx.fillText(`${dShort} ${s.timeLabel}`, x + 16, y + tileH - 22);
+        ctx.restore();
+      }
+
+      ctx.fillStyle = 'rgba(255,255,255,0.82)'; ctx.font = '600 24px -apple-system, system-ui, sans-serif';
+      const footerRight = story.places[0] ? `📍 ${story.places[0]}` : `${story.topMood.label} Week`;
+      ctx.fillText(`${story.slides.length} shots · ${story.days} days · ${footerRight}`, 60, c.height - 46);
+
+      return new Promise((res) => c.toBlob(res, 'image/png'));
+    }
+
+    function renderShareStudio() {
+      const ov = document.getElementById('shareOverlay');
+      const s = state.settings;
+      const story = buildStoryForWeek(state.share.weekID, s.storyTone, s.hideExactLocation);
+      if (!story) return;
+      const caption = state.share.captionDraft;
+      const fullPost = s.includeHashtags ? `${caption}\n\n${story.hashtags.join(' ')}` : caption;
+      const fmt = FORMATS.find(f => f.id === s.shareFormat) || FORMATS[0];
+
+      ov.innerHTML = `
+        <div class="overlay-scroll">
+          <div class="row between">
+            <button id="shClose" style="font-weight:700;color:var(--accent);">Done</button>
+            <strong style="font-size:16px;">Share &amp; Post</strong>
+            <span style="width:40px;"></span>
+          </div>
+
+          <div>
+            <span class="field-label" style="display:block;margin-bottom:8px;">Aspect Ratio</span>
+            <div class="seg-control">
+              ${FORMATS.map(f => `<button class="seg-btn ${s.shareFormat === f.id ? 'active' : ''}" data-fmt="${f.id}">${f.id}</button>`).join('')}
+            </div>
+            <div class="small muted" style="margin-top:5px;">${fmt.label}</div>
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            <span class="field-label">AI Story &amp; Caption Tone</span>
+            <div class="strip">
+              ${TONES.map(t => `<button class="pill ${s.storyTone === t.id ? 'solid' : 'muted'}" data-tone="${t.id}" style="flex-shrink:0;padding:8px 13px;">${t.emoji} ${t.label}</button>`).join('')}
+            </div>
+            <button id="shRegen" class="btn soft">${state.share.generating ? 'Writing…' : '✨ Regenerate Story & Caption'}</button>
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            <div class="row between">
+              <span class="field-label">Ready-to-Post Caption</span>
+              <button id="shCopy" class="small" style="font-weight:800;color:var(--accent);">Copy Caption</button>
+            </div>
+            <textarea id="shCapText" rows="4">${escapeHTML(caption)}</textarea>
+            ${s.includeHashtags ? `<div class="small" style="color:var(--accent);font-weight:600;">${escapeHTML(story.hashtags.join(' '))}</div>` : ''}
+          </div>
+
+          <div class="card" style="padding:4px 16px;">
+            <label class="toggle-row"><span>Include hashtags</span><input id="shTags" type="checkbox" ${s.includeHashtags ? 'checked' : ''} /></label>
+            <label class="toggle-row"><span>Hide exact spot (City only)</span><input id="shPriv" type="checkbox" ${s.hideExactLocation ? 'checked' : ''} /></label>
+          </div>
+
+          <button id="shNative" class="btn primary">Share Collage + Caption (Messages / Social)</button>
+          <div class="row" style="gap:10px;">
+            <button id="shDownload" class="btn soft" style="flex:1;">⬇ Save ${fmt.id} PNG</button>
+            <button id="shMsg" class="btn soft" style="flex:1;">💬 Share Text Only</button>
+          </div>
+        </div>`;
+
+      document.getElementById('shClose').onclick = () => { ov.classList.add('hidden'); render(); };
+      ov.querySelectorAll('[data-fmt]').forEach((b) => {
+        b.onclick = async () => { s.shareFormat = b.dataset.fmt; await dbSetMeta('settings', s); renderShareStudio(); };
+      });
+      ov.querySelectorAll('[data-tone]').forEach((b) => {
+        b.onclick = async () => {
+          s.storyTone = b.dataset.tone;
+          await dbSetMeta('settings', s);
+          const refreshed = buildStoryForWeek(state.share.weekID, s.storyTone, s.hideExactLocation);
+          state.share.captionDraft = refreshed.socialCaption;
+          renderShareStudio();
+        };
+      });
+      document.getElementById('shCapText').oninput = (e) => { state.share.captionDraft = e.target.value; };
+      document.getElementById('shTags').onchange = async (e) => { s.includeHashtags = e.target.checked; await dbSetMeta('settings', s); renderShareStudio(); };
+      document.getElementById('shPriv').onchange = async (e) => {
+        s.hideExactLocation = e.target.checked;
+        await dbSetMeta('settings', s);
+        const refreshed = buildStoryForWeek(state.share.weekID, s.storyTone, s.hideExactLocation);
+        state.share.captionDraft = refreshed.socialCaption;
+        renderShareStudio();
+      };
+      document.getElementById('shCopy').onclick = async () => {
+        try { await navigator.clipboard.writeText(fullPost); showToast('Caption copied!'); }
+        catch (_) { showToast('Tap and hold the text box to copy'); }
+      };
+      document.getElementById('shRegen').onclick = async () => {
+        state.share.generating = true; renderShareStudio();
+        const updated = await regenerateWithAI(state.share.weekID, s.storyTone, s.hideExactLocation);
+        state.share.generating = false;
+        if (updated) state.share.captionDraft = updated.socialCaption;
+        renderShareStudio();
+        showToast(updated?.generatedByAI ? 'Rewritten with AI!' : 'Rewritten from your week!');
+      };
+      document.getElementById('shNative').onclick = async () => {
+        const blob = await renderCollageBlob(story, fmt);
+        const file = new File([blob], `StillWeek-${fmt.id.replace(':', 'x')}.png`, { type: 'image/png' });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          try {
+            await navigator.share({ files: [file], title: story.title, text: fullPost });
+            return;
+          } catch (_) {}
+        }
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a'); a.href = url; a.download = file.name; a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1500);
+        try { await navigator.clipboard.writeText(fullPost); } catch (_) {}
+        showToast('Saved PNG & copied caption!');
+      };
+      document.getElementById('shDownload').onclick = async () => {
+        const blob = await renderCollageBlob(story, fmt);
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a'); a.href = url; a.download = `StillWeek-${fmt.id.replace(':', 'x')}.png`; a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1500);
+        showToast(`Saved ${fmt.id} PNG!`);
+      };
+      document.getElementById('shMsg').onclick = async () => {
+        if (navigator.share) {
+          try { await navigator.share({ title: story.title, text: fullPost }); return; } catch (_) {}
+        }
+        try { await navigator.clipboard.writeText(fullPost); showToast('Copied text for Messages!'); } catch (_) {}
+      };
+    }
+
+    function escapeHTML(str = '') {
+      return String(str).replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+    }
+
+    // ---------- Boot ----------
+    document.querySelectorAll('.tab-btn').forEach((btn) => {
+      btn.onclick = () => { state.tab = btn.dataset.tab; render(); };
+    });
+    document.getElementById('cameraInput').onchange = (e) => {
+      const file = e.target.files?.[0];
+      e.target.value = '';
+      handlePickedFile(file);
+    };
+    document.getElementById('libraryInput').onchange = (e) => {
+      const file = e.target.files?.[0];
+      e.target.value = '';
+      handlePickedFile(file);
+    };
+
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+
+    (async () => {
+      const savedSettings = await dbGetMeta('settings', null);
+      if (savedSettings) state.settings = { ...DEFAULT_SETTINGS, ...savedSettings };
+      state.storyOverrides = await dbGetMeta('storyOverrides', {});
+      state.moments = await dbGetAllMoments();
+      render();
+    })();
+  </script>
+</body>
+</html>
